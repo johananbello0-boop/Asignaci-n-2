@@ -1,0 +1,375 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sede Central - Sistema de Seguridad Nacional</title>
+    <style>
+        :root {
+            --hacker-green: #1aff1a;
+            --alert-red: #ff0000;
+            --dark-red: #8b0000;
+            --bg-black: #050505;
+            --panel-bg: rgba(10, 0, 0, 0.95);
+        }
+
+        /* Estilo General */
+        body {
+            background-color: var(--bg-black);
+            color: var(--hacker-green);
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            text-shadow: 0 0 5px var(--hacker-green);
+        }
+
+        /* Pantalla de Carga */
+        #loader {
+            display: none;
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background: black;
+            z-index: 9999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-shadow: none;
+        }
+
+        .progress-bar {
+            width: 300px;
+            height: 4px;
+            border: 1px solid var(--hacker-green);
+            margin-top: 20px;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: var(--hacker-green);
+            box-shadow: 0 0 10px var(--hacker-green);
+        }
+
+        /* Pantalla de Login */
+        #login-screen {
+            border: 2px solid var(--hacker-green);
+            padding: 40px;
+            text-align: center;
+            background: rgba(0, 20, 0, 0.9);
+            box-shadow: 0 0 20px rgba(26, 255, 26, 0.2);
+            width: 350px;
+        }
+
+        h1 { font-size: 1.8rem; margin-bottom: 30px; letter-spacing: 5px; }
+        
+        .input-group { margin-bottom: 20px; text-align: left; }
+        label { display: block; margin-bottom: 5px; font-size: 0.8rem; opacity: 0.8; }
+        
+        input {
+            background: #000;
+            border: none;
+            border-bottom: 1px solid var(--hacker-green);
+            color: var(--hacker-green);
+            padding: 10px;
+            width: 100%;
+            box-sizing: border-box;
+            text-align: center;
+            font-family: 'Courier New', Courier, monospace;
+            outline: none;
+            font-size: 1.1rem;
+        }
+
+        button {
+            background: var(--hacker-green);
+            color: #000;
+            border: none;
+            padding: 12px 25px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover { background: #fff; box-shadow: 0 0 15px #fff; }
+
+        #error-msg {
+            color: var(--alert-red);
+            margin-top: 20px;
+            display: none;
+            text-shadow: 0 0 5px var(--alert-red);
+        }
+
+        /* Pantalla del Sistema (Interior) */
+        #system-content {
+            display: none;
+            width: 95%;
+            height: 92vh;
+            border: 1px solid #330000;
+            background: radial-gradient(circle, #1a0000 0%, #050505 100%);
+            padding: 30px;
+            box-sizing: border-box;
+            overflow-y: auto;
+            color: #d1d1d1;
+            text-shadow: none;
+        }
+
+        .header-system {
+            border-bottom: 2px solid var(--alert-red);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            color: var(--alert-red);
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            letter-spacing: 2px;
+        }
+
+        .btn-section {
+            background: #111;
+            color: var(--alert-red);
+            border: 1px solid var(--alert-red);
+            padding: 15px 25px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-bottom: 30px;
+            transition: 0.3s;
+        }
+
+        .btn-section:hover { background: var(--alert-red); color: white; box-shadow: 0 0 15px var(--alert-red); }
+
+        /* Contenedor de Expedientes */
+        #deudores-grid {
+            display: none;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+        }
+
+        .expediente {
+            background: var(--panel-bg);
+            border: 1px solid #330000;
+            border-left: 4px solid var(--alert-red);
+            padding: 20px;
+            position: relative;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .expediente:hover { border-color: var(--alert-red); }
+
+        .stamp {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            border: 1px solid var(--alert-red);
+            color: var(--alert-red);
+            padding: 4px 8px;
+            transform: rotate(10deg);
+            font-size: 0.7rem;
+            font-weight: bold;
+            opacity: 0.6;
+        }
+
+        .expediente-header {
+            font-size: 1.2rem;
+            color: #fff;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #222;
+            padding-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .info-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.9rem; }
+        .label { color: #666; text-transform: uppercase; font-size: 0.75rem; }
+        .val { color: #eee; }
+        .deuda { color: #ffeb3b; font-weight: bold; }
+
+        .bio-box {
+            margin-top: 15px;
+            background: rgba(255, 0, 0, 0.03);
+            border: 1px dashed #440000;
+            padding: 12px;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            color: #aaa;
+            font-style: italic;
+        }
+
+        .tracking {
+            margin-top: 15px;
+            font-size: 0.75rem;
+            color: var(--alert-red);
+            font-weight: bold;
+            text-align: right;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <h2 id="loader-text">ACCEDIENDO AL NODO...</h2>
+        <div class="progress-bar">
+            <div class="progress-fill" id="fill"></div>
+        </div>
+    </div>
+
+    <div id="login-screen">
+        <h1>SEDE CENTRAL</h1>
+        <div class="input-group">
+            <label>NÚMERO DE IDENTIFICACIÓN</label>
+            <input type="text" id="user-id" maxlength="5" placeholder="#####">
+        </div>
+        <div class="input-group">
+            <label>CLAVE DE ACCESO</label>
+            <input type="password" id="user-pass" maxlength="6" placeholder="******">
+        </div>
+        <button onclick="triggerAuth()">EJECUTAR PROTOCOLO</button>
+        <p id="error-msg">DATOS DE AGENTE NO VÁLIDO</p>
+    </div>
+
+    <div id="system-content">
+        <div class="header-system">
+            <span>SISTEMA DE SEGURIDAD - NIVEL 5</span>
+            <span id="welcome-msg">BIENVENIDO</span>
+        </div>
+        
+        <p id="agent-subtext" style="color: #666;"></p>
+        
+        <button class="btn-section" onclick="triggerLoadingDeudores()">[+] VER DEUDORES PENDIENTES</button>
+
+        <div id="deudores-grid"></div>
+    </div>
+
+    <script>
+        const ID_ZYLA = "03723";
+        const PASS_ZYLA = "0706XX";
+        const ID_WHITE = "83762";
+        const PASS_WHITE = "2403XX";
+
+        function triggerAuth() {
+            const id = document.getElementById('user-id').value;
+            const pass = document.getElementById('user-pass').value;
+            let currentAgent = "";
+
+            if (id === ID_ZYLA && pass === PASS_ZYLA) {
+                currentAgent = "ZYLA";
+            } else if (id === ID_WHITE && pass === PASS_WHITE) {
+                currentAgent = "WHITE DEATH";
+            }
+
+            if (currentAgent !== "") {
+                runLoader(() => {
+                    document.getElementById('login-screen').style.display = 'none';
+                    document.getElementById('system-content').style.display = 'block';
+                    document.body.style.alignItems = 'flex-start';
+                    
+                    const welcomeMsg = document.getElementById('welcome-msg');
+                    const subtext = document.getElementById('agent-subtext');
+                    
+                    if (currentAgent === "ZYLA") {
+                        welcomeMsg.innerText = "BIENVENIDA SEÑORITA ZYLA";
+                        subtext.innerText = "Agente 03723 detectado. Sesión encriptada vía satélite.";
+                    } else {
+                        welcomeMsg.innerText = "BIENVENIDO SEÑOR WHITE DEATH";
+                        subtext.innerText = "Agente 83762 detectado. A quien asesinara esta noche.";
+                    }
+                }, "DESENCRIPTANDO CREDENCIALES...");
+            } else {
+                const err = document.getElementById('error-msg');
+                err.style.display = 'block';
+                setTimeout(() => err.style.display = 'none', 3000);
+            }
+        }
+
+        function runLoader(callback, message) {
+            const loader = document.getElementById('loader');
+            const fill = document.getElementById('fill');
+            const txt = document.getElementById('loader-text');
+            loader.style.display = 'flex';
+            txt.innerText = message;
+            let width = 0;
+            
+            const interval = setInterval(() => {
+                if (width >= 100) {
+                    clearInterval(interval);
+                    loader.style.display = 'none';
+                    fill.style.width = '0%';
+                    callback();
+                } else {
+                    width += Math.random() * 15;
+                    if (width > 100) width = 100;
+                    fill.style.width = width + '%';
+                }
+            }, 100);
+        }
+
+        function triggerLoadingDeudores() {
+            runLoader(() => {
+                document.getElementById('deudores-grid').style.display = 'grid';
+                generarExpedientes();
+            }, "EXTRAYENDO ARCHIVOS CLASIFICADOS...");
+        }
+
+        function generarExpedientes() {
+            const deudores = [
+                {
+                    nombre: "VIKTOR VOLKOV",
+                    pais: "Rusia",
+                    edad: 48,
+                    situacion: "Ex-Militar, Desertor",
+                    deuda: "Planos de ojivas nucleares y 12.5 millones de EUR",
+                    historia: "Antiguo coronel de las fuerzas especiales en Moscú. Desapareció tras el asalto al búnker 402 llevando consigo prototipos de tecnología electromagnética. Se cree que está financiando una milicia privada en Europa del Este."
+                },
+                {
+                    nombre: "MARCUS THORN",
+                    pais: "Reino Unido",
+                    edad: 39,
+                    situacion: "Infiltrado corporativo",
+                    deuda: "Secretos industriales de IA y 8.9 millones de GBP",
+                    historia: "Experto en ciberseguridad que vendió códigos fuente de la red de defensa británica. Se casó con la hija de un magnate tecnológico para facilitar el robo de datos y huyó la misma noche de la boda en un jet privado."
+                },
+                {
+                    nombre: "SAYURI TANAKA",
+                    pais: "Japón",
+                    edad: 27,
+                    situacion: "Hacktivista prófuga",
+                    deuda: "Borrado de registros bancarios, 5.2 millones de USD",
+                    historia: "Logró infiltrarse en el servidor central del Banco de Japón, eliminando las deudas de miles de personas mientras desviaba una fortuna a cuentas fantasma. Experta en criptografía cuántica sin domicilio fijo."
+                },
+                {
+                    nombre: "ANDRÉS LUGO",
+                    pais: "Chile",
+                    edad: 51,
+                    situacion: "Ex-Agente de Inteligencia",
+                    deuda: "Extorsión gubernamental y 3.1 millones de USD",
+                    historia: "Posee grabaciones comprometedoras de altos mandos políticos tras trabajar dos décadas en el servicio secreto. Especialista en guerra psicológica, visto por última vez en la zona portuaria de Valparaíso."
+                }
+            ];
+
+            const grid = document.getElementById('deudores-grid');
+            grid.innerHTML = deudores.map(d => `
+                <div class="expediente">
+                    <div class="stamp">NIVEL DE ACCESO 5</div>
+                    <div class="expediente-header">${d.nombre}</div>
+                    <div class="info-row"><span class="label">País de origen:</span><span class="val">${d.pais}</span></div>
+                    <div class="info-row"><span class="label">Edad:</span><span class="val">${d.edad} años</span></div>
+                    <div class="info-row"><span class="label">Situación:</span><span class="val">${d.situacion}</span></div>
+                    <div class="info-row"><span class="label">Deuda detectada:</span><span class="val deuda">${d.deuda}</span></div>
+                    <div class="bio-box"><strong>HISTORIAL:</strong> ${d.historia}</div>
+                    <div class="tracking">LOCALIZACIÓN ACTUAL: RASTREO GPS ACTIVO...</div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
